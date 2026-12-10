@@ -1,4 +1,6 @@
 :root {
+  --font-sans: 'Plus Jakarta Sans';
+  --font-mono: 'JetBrains Mono';
   --papel: #F8F6F2;
   --superficie: #FFFFFF;
   --borde: #E6E2DA;
@@ -7,7 +9,6 @@
   --acento: #3D5A45;
   --acento-hover: #324B39;
 }
-
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
