@@ -6,8 +6,8 @@ import '@fontsource/jetbrains-mono/500.css'
 import './globals.css'
 
 export const metadata = {
-  title: 'Turnos Ministerios',
-  description: 'Tus turnos de servicio, claros y a mano.',
+  title: 'Mi Servicio - Ministerios',
+  description: 'The Awakening Church · Cuándo sirves, con quién y a qué hora llegar.',
 }
 
 export const viewport = { themeColor: '#F8F6F2' }

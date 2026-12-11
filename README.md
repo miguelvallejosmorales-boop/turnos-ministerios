@@ -1,8 +1,5 @@
-# Turnos Ministerios v1.1
-
-Next.js 15 + Supabase Auth (@supabase/ssr). Datos en el esquema `turnos`.
-
-Secciones: Mis turnos (todos), Calendario y Ministerios (líder/pastor/admin), Admin (admin).
+# Mi Servicio - Ministerios v1.2
+The Awakening Church. Next.js 15 + Supabase Auth. Datos en el esquema `turnos`.
 
 1. `copy .env.local.example .env.local` y completa URL y clave.
 2. `npm install`

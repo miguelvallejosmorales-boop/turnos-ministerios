@@ -7,7 +7,7 @@ export default async function NuevaClave({ searchParams }) {
   const { error, mensaje } = await searchParams
   return (
     <main className="auth">
-      <Marca />
+      <Marca grande />
       <h1>Nueva contraseña</h1>
       <p className="sub">Elige una que puedas recordar.</p>
       <Avisos error={error} mensaje={mensaje} />

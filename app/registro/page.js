@@ -7,9 +7,9 @@ export default async function Registro({ searchParams }) {
   const { error, mensaje } = await searchParams
   return (
     <main className="auth">
-      <Marca />
+      <Marca grande />
       <h1>Crea tu cuenta</h1>
-      <p className="sub">Tu líder te asignará al ministerio donde sirves.</p>
+      <p className="sub">Tu líder te sumará al ministerio donde sirves.</p>
       <Avisos error={error} mensaje={mensaje} />
       <form action={registrarse}>
         <label className="campo"><span>Nombre y apellido</span>

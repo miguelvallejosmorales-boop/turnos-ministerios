@@ -82,6 +82,6 @@ export async function responderTurno(formData) {
   })
   if (error) redirect(`/?error=${q(traducir(error.message))}`)
   revalidatePath('/')
-  const textos = { confirmado: 'Turno confirmado. ¡Gracias!', rechazado: 'Avisamos a tu líder que no puedes.', cambio_solicitado: 'Solicitud de cambio enviada.' }
+  const textos = { confirmado: 'Confirmado. ¡Gracias por servir!', rechazado: 'Avisamos a tu líder que no puedes.', cambio_solicitado: 'Solicitud de cambio enviada.' }
   redirect(`/?mensaje=${q(textos[estado] ?? 'Listo.')}`)
 }

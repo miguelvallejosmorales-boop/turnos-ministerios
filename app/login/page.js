@@ -7,9 +7,9 @@ export default async function Login({ searchParams }) {
   const { error, mensaje } = await searchParams
   return (
     <main className="auth">
-      <Marca />
+      <Marca grande />
       <h1>Entra a tu cuenta</h1>
-      <p className="sub">Revisa tus turnos y confirma tu asistencia.</p>
+      <p className="sub">Mira cuándo sirves y confirma tu asistencia.</p>
       <Avisos error={error} mensaje={mensaje} />
       <form action={iniciarSesion}>
         <label className="campo"><span>Correo</span>

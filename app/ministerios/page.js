@@ -11,7 +11,7 @@ export default async function Ministerios({ searchParams }) {
   const { error, mensaje } = await searchParams
   const sesion = await obtenerSesion()
   if (!sesion.esLider) redirect('/')
-  const { supabase } = sesion
+  const { supabase, esPastor, esAdmin } = sesion
 
   const [{ data: ministerios }, { data: funciones }, { data: miembros }, { data: personas }] = await Promise.all([
     supabase.from('ministerios').select('id, nombre').order('nombre'),
@@ -26,10 +26,12 @@ export default async function Ministerios({ searchParams }) {
     <div className="contenedor">
       <Cabecera sesion={sesion} activo="ministerios" />
       <h1>Ministerios</h1>
-      <p className="sub" style={{ marginBottom: 20 }}>Funciones y miembros de cada ministerio.</p>
+      <p className="sub" style={{ marginBottom: 20 }}>
+        {esPastor ? 'Servidores, líderes y funciones de todos los ministerios.' : 'Servidores y funciones de tu ministerio.'}
+      </p>
       <Avisos error={error} mensaje={mensaje} />
 
-      {sesion.esAdmin && (
+      {esAdmin && (
         <form action={crearMinisterio} className="panel formulario fila-form" style={{ marginTop: 0 }}>
           <input name="nombre" placeholder="Nombre del nuevo ministerio" required aria-label="Nombre del nuevo ministerio" />
           <button className="btn btn-primario" type="submit">Crear ministerio</button>
@@ -40,14 +42,67 @@ export default async function Ministerios({ searchParams }) {
         const fs = (funciones ?? []).filter((f) => f.ministerio_id === m.id)
         const ms = (miembros ?? [])
           .filter((x) => x.ministerio_id === m.id)
-          .sort((a, b) => nombrePersona(a.perfil).localeCompare(nombrePersona(b.perfil)))
+          .sort((a, b) => Number(b.es_lider) - Number(a.es_lider) || nombrePersona(a.perfil).localeCompare(nombrePersona(b.perfil)))
         const idsMiembros = new Set(ms.map((x) => x.perfil_id))
         const disponibles = (personas ?? []).filter((p) => !idsMiembros.has(p.id))
         return (
           <section key={m.id}>
             <h2>{m.nombre}</h2>
             <div className="panel">
-              <p className="grupo" style={{ borderTop: 0 }}>Funciones<span className="contador mono">{fs.length}</span></p>
+              <p className="grupo" style={{ borderTop: 0 }}>Equipo<span className="contador mono">{ms.length}</span></p>
+              <ul className="lista lista-bloque">
+                {ms.length === 0 && <li className="sub">Aún no hay servidores en este ministerio.</li>}
+                {ms.map((x) => {
+                  // El líder no puede modificar a otros líderes; pastor y admin sí
+                  const editable = esPastor || !x.es_lider
+                  return (
+                    <li key={x.perfil_id}>
+                      <div className="fila-sup">
+                        <p className="principal">{nombrePersona(x.perfil)}</p>
+                        <span className={`badge ${x.es_lider ? 'badge-lider' : 'badge-rechazado'}`}>{x.es_lider ? 'Líder' : 'Servidor'}</span>
+                      </div>
+                      {editable && (
+                        <div className="fila-form">
+                          {esPastor && (
+                            <form action={cambiarLider}>
+                              <input type="hidden" name="perfil_id" value={x.perfil_id} />
+                              <input type="hidden" name="ministerio_id" value={m.id} />
+                              <input type="hidden" name="es_lider" value={x.es_lider ? 'false' : 'true'} />
+                              <button className="btn btn-chico" type="submit">{x.es_lider ? 'Quitar liderazgo' : 'Hacer líder'}</button>
+                            </form>
+                          )}
+                          <form action={quitarMiembro}>
+                            <input type="hidden" name="perfil_id" value={x.perfil_id} />
+                            <input type="hidden" name="ministerio_id" value={m.id} />
+                            <button className="btn btn-chico btn-peligro" type="submit">Quitar del ministerio</button>
+                          </form>
+                        </div>
+                      )}
+                    </li>
+                  )
+                })}
+                {disponibles.length > 0 && (
+                  <li>
+                    <form action={agregarMiembro} className="fila-form" style={{ marginTop: 0 }}>
+                      <input type="hidden" name="ministerio_id" value={m.id} />
+                      <select name="perfil_id" required aria-label={`Persona para ${m.nombre}`}>
+                        {disponibles.map((p) => <option key={p.id} value={p.id}>{nombrePersona(p)}</option>)}
+                      </select>
+                      {esPastor ? (
+                        <select name="es_lider" aria-label="Tipo" defaultValue="false">
+                          <option value="false">Como servidor</option>
+                          <option value="true">Como líder</option>
+                        </select>
+                      ) : (
+                        <input type="hidden" name="es_lider" value="false" />
+                      )}
+                      <button className="btn btn-chico btn-primario" type="submit">Agregar</button>
+                    </form>
+                  </li>
+                )}
+              </ul>
+
+              <p className="grupo">Funciones<span className="contador mono">{fs.length}</span></p>
               <ul className="lista">
                 {fs.map((f) => (
                   <li key={f.id}>
@@ -66,50 +121,13 @@ export default async function Ministerios({ searchParams }) {
                   </form>
                 </li>
               </ul>
-
-              <p className="grupo">Miembros<span className="contador mono">{ms.length}</span></p>
-              <ul className="lista lista-bloque">
-                {ms.map((x) => (
-                  <li key={x.perfil_id}>
-                    <div className="fila-sup">
-                      <p className="principal">{nombrePersona(x.perfil)}</p>
-                      {x.es_lider && <span className="badge badge-lider">Líder</span>}
-                    </div>
-                    <div className="fila-form">
-                      <form action={cambiarLider}>
-                        <input type="hidden" name="perfil_id" value={x.perfil_id} />
-                        <input type="hidden" name="ministerio_id" value={m.id} />
-                        <input type="hidden" name="es_lider" value={x.es_lider ? 'false' : 'true'} />
-                        <button className="btn btn-chico" type="submit">{x.es_lider ? 'Quitar liderazgo' : 'Hacer líder'}</button>
-                      </form>
-                      <form action={quitarMiembro}>
-                        <input type="hidden" name="perfil_id" value={x.perfil_id} />
-                        <input type="hidden" name="ministerio_id" value={m.id} />
-                        <button className="btn btn-chico btn-peligro" type="submit">Quitar</button>
-                      </form>
-                    </div>
-                  </li>
-                ))}
-                {disponibles.length > 0 && (
-                  <li>
-                    <form action={agregarMiembro} className="fila-form" style={{ marginTop: 0 }}>
-                      <input type="hidden" name="ministerio_id" value={m.id} />
-                      <select name="perfil_id" required aria-label={`Persona para ${m.nombre}`}>
-                        {disponibles.map((p) => <option key={p.id} value={p.id}>{nombrePersona(p)}</option>)}
-                      </select>
-                      <select name="es_lider" aria-label="Tipo de miembro" defaultValue="false">
-                        <option value="false">Servidor</option>
-                        <option value="true">Líder</option>
-                      </select>
-                      <button className="btn btn-chico" type="submit">Agregar</button>
-                    </form>
-                  </li>
-                )}
-              </ul>
             </div>
           </section>
         )
       })}
+      <p className="sub" style={{ marginTop: 20, fontSize: 13 }}>
+        ¿No aparece alguien? Primero debe crear su cuenta en la app con la opción “Crear cuenta”.
+      </p>
     </div>
   )
 }

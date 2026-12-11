@@ -7,7 +7,7 @@ export default async function Recuperar({ searchParams }) {
   const { error, mensaje } = await searchParams
   return (
     <main className="auth">
-      <Marca />
+      <Marca grande />
       <h1>Recupera tu contraseña</h1>
       <p className="sub">Te enviaremos un enlace para crear una nueva.</p>
       <Avisos error={error} mensaje={mensaje} />

@@ -22,6 +22,11 @@ function volver(ruta, error, ok) {
   redirect(`${ruta}?mensaje=${q(ok)}`)
 }
 
+// Detecta cuando RLS no dejó modificar ninguna fila
+function sinCambios(data) {
+  return Array.isArray(data) && data.length === 0 ? { code: '42501' } : null
+}
+
 // ---------- Servicios y asignaciones ----------
 export async function crearServicio(fd) {
   const supabase = await createClient()
@@ -60,18 +65,19 @@ export async function asignar(fd) {
 export async function reemplazar(fd) {
   const sid = texto(fd, 'servicio_id')
   const supabase = await createClient()
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('asignaciones')
     .update({ perfil_id: texto(fd, 'perfil_id'), estado: 'pendiente', comentario: null })
     .eq('id', Number(texto(fd, 'id')))
-  volver(`/servicio/${sid}`, error, 'Servidor cambiado. Quedó pendiente de confirmar.')
+    .select('id')
+  volver(`/servicio/${sid}`, error ?? sinCambios(data), 'Servidor cambiado. Quedó pendiente de confirmar.')
 }
 
 export async function quitarAsignacion(fd) {
   const sid = texto(fd, 'servicio_id')
   const supabase = await createClient()
-  const { error } = await supabase.from('asignaciones').delete().eq('id', Number(texto(fd, 'id')))
-  volver(`/servicio/${sid}`, error, 'Asignación quitada.')
+  const { data, error } = await supabase.from('asignaciones').delete().eq('id', Number(texto(fd, 'id'))).select('id')
+  volver(`/servicio/${sid}`, error ?? sinCambios(data), 'Asignación quitada.')
 }
 
 // ---------- Ministerios, funciones y miembros ----------
@@ -91,41 +97,44 @@ export async function agregarFuncion(fd) {
 
 export async function quitarFuncion(fd) {
   const supabase = await createClient()
-  const { error } = await supabase.from('funciones').delete().eq('id', Number(texto(fd, 'id')))
-  volver('/ministerios', error, 'Función eliminada.')
+  const { data, error } = await supabase.from('funciones').delete().eq('id', Number(texto(fd, 'id'))).select('id')
+  volver('/ministerios', error ?? sinCambios(data), 'Función eliminada.')
 }
 
 export async function agregarMiembro(fd) {
   const supabase = await createClient()
+  const esLider = texto(fd, 'es_lider') === 'true'
   const { error } = await supabase.from('miembros_ministerio').insert({
     perfil_id: texto(fd, 'perfil_id'),
     ministerio_id: Number(texto(fd, 'ministerio_id')),
-    es_lider: texto(fd, 'es_lider') === 'true',
+    es_lider: esLider,
   })
-  volver('/ministerios', error, 'Miembro agregado.')
+  volver('/ministerios', error, esLider ? 'Líder agregado.' : 'Servidor agregado al ministerio.')
 }
 
 export async function cambiarLider(fd) {
   const supabase = await createClient()
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('miembros_ministerio')
     .update({ es_lider: texto(fd, 'es_lider') === 'true' })
     .eq('perfil_id', texto(fd, 'perfil_id'))
     .eq('ministerio_id', Number(texto(fd, 'ministerio_id')))
-  volver('/ministerios', error, 'Miembro actualizado.')
+    .select('perfil_id')
+  volver('/ministerios', error ?? sinCambios(data), 'Liderazgo actualizado.')
 }
 
 export async function quitarMiembro(fd) {
   const supabase = await createClient()
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('miembros_ministerio')
     .delete()
     .eq('perfil_id', texto(fd, 'perfil_id'))
     .eq('ministerio_id', Number(texto(fd, 'ministerio_id')))
-  volver('/ministerios', error, 'Miembro quitado del ministerio.')
+    .select('perfil_id')
+  volver('/ministerios', error ?? sinCambios(data), 'Persona quitada del ministerio.')
 }
 
-// ---------- Administración ----------
+// ---------- Personas y roles (pastor y admin) ----------
 export async function cambiarRol(fd) {
   const supabase = await createClient()
   const { error } = await supabase.rpc('cambiar_rol', {
@@ -133,5 +142,5 @@ export async function cambiarRol(fd) {
     p_rol: texto(fd, 'rol'),
     p_activo: texto(fd, 'activo') === 'true',
   })
-  volver('/admin', error, 'Usuario actualizado.')
+  volver('/personas', error, 'Persona actualizada.')
 }

@@ -56,16 +56,16 @@ export default async function Inicio({ searchParams }) {
 
       {soloLectura && (
         <p className="banner" role="status">
-          Estás viendo la app como <strong>{nombrePersona(verComo)}</strong> ({ROLES[verComo.rol] ?? verComo.rol}). Solo lectura. <Link href="/admin">Volver al panel</Link>
+          Estás viendo la app como <strong>{nombrePersona(verComo)}</strong> ({ROLES[verComo.rol] ?? verComo.rol}). Solo lectura. <Link href="/personas">Volver</Link>
         </p>
       )}
 
       <section className="saludo">
         <h1>Hola, {nombre}</h1>
-        <p className="sub">{proximo ? `El próximo servicio es ${diasHasta(proximo.servicio.fecha)}.` : 'Por ahora no hay servicios por delante.'}</p>
+        <p className="sub">{proximo ? `Sirves ${diasHasta(proximo.servicio.fecha)}.` : 'Por ahora no tienes servicios por delante.'}</p>
       </section>
 
-      <Avisos error={errorUrl || (error && 'No pudimos cargar los turnos. Recarga la página.')} mensaje={mensaje} />
+      <Avisos error={errorUrl || (error && 'No pudimos cargar tu servicio. Recarga la página.')} mensaje={mensaje} />
 
       {proximo ? (
         <section className="panel destacado" aria-labelledby="proximo">
@@ -101,7 +101,7 @@ export default async function Inicio({ searchParams }) {
         </section>
       ) : (
         <section className="panel vacio">
-          Cuando un líder asigne un turno, aparecerá aquí con el rol y la hora de llegada.
+          Cuando tu líder te asigne, aquí verás el día, tu rol y la hora de llegada.
         </section>
       )}
 
@@ -130,7 +130,7 @@ export default async function Inicio({ searchParams }) {
 
       {siguientes.length > 0 && (
         <section>
-          <h2>Próximos turnos<span className="contador mono">{siguientes.length}</span></h2>
+          <h2>Próximas fechas<span className="contador mono">{siguientes.length}</span></h2>
           <div className="panel">
             <ul className="lista">
               {siguientes.map((t) => (

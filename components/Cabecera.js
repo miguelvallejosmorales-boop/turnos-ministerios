@@ -3,11 +3,12 @@ import { cerrarSesion } from '@/app/acciones'
 import Marca from './Marca'
 
 export default function Cabecera({ sesion, activo }) {
-  const links = [{ id: 'inicio', href: '/', texto: 'Mis turnos' }]
+  const links = [{ id: 'inicio', href: '/', texto: 'Mi servicio' }]
   if (sesion.esLider) {
     links.push({ id: 'calendario', href: '/calendario', texto: 'Calendario' })
     links.push({ id: 'ministerios', href: '/ministerios', texto: 'Ministerios' })
   }
+  if (sesion.esPastor) links.push({ id: 'personas', href: '/personas', texto: 'Personas' })
   if (sesion.esAdmin) links.push({ id: 'admin', href: '/admin', texto: 'Admin' })
 
   return (
