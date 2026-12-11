@@ -93,9 +93,14 @@ export async function cerrarSesion() {
 const ESTADOS = ['confirmado', 'rechazado', 'cambio_solicitado']
 
 export async function responderTurno(formData) {
-  const estado = String(formData.get('estado') ?? '')
+  const estado = String(formData.get('estado') ?? '').trim()
   const id = Number(formData.get('id'))
-  if (!ESTADOS.includes(estado) || !Number.isInteger(id)) redirect(`/?error=${q('Solicitud no válida.')}`)
+
+  if (!ESTADOS.includes(estado) || !Number.isSafeInteger(id) || id <= 0) {
+    // Diagnóstico temporal: aparece en Vercel → Logs
+    console.error('responderTurno datos recibidos:', JSON.stringify([...formData.keys()]), { estado, id: formData.get('id') })
+    redirect(`/?error=${q('No se pudo registrar tu respuesta. Recarga la página e intenta otra vez.')}`)
+  }
 
   const comentario = txt(formData, 'comentario', 300)
   const supabase = await createClient()
@@ -111,5 +116,5 @@ export async function responderTurno(formData) {
     rechazado: 'Avisamos a tu líder que no puedes.',
     cambio_solicitado: 'Solicitud de cambio enviada.',
   }
-  redirect(`/?mensaje=${q(textos[estado] ?? 'Listo.')}`)
+  redirect(`/?mensaje=${q(textos[estado])}`)
 }
