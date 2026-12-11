@@ -17,7 +17,7 @@ function traducir(msg = '') {
   return msg || 'Algo salió mal. Intenta otra vez.'
 }
 
-// Seguridad: la URL base viene de la configuración, no del header Origin (que lo controla quien envía)
+// Seguridad: la URL base viene de la configuración, no del header Origin
 async function origen() {
   if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, '')
   const h = await headers()
@@ -116,8 +116,10 @@ export async function responderTurno(formData) {
     rechazado: 'Avisamos a tu líder que no puedes.',
     cambio_solicitado: 'Solicitud de cambio enviada.',
   }
+  redirect(`/?mensaje=${q(textos[estado])}`)
+}
 
-  export async function confirmarTurno(formData) {
+export async function confirmarTurno(formData) {
   formData.set('estado', 'confirmado')
   return responderTurno(formData)
 }
@@ -130,6 +132,4 @@ export async function rechazarTurno(formData) {
 export async function pedirCambioTurno(formData) {
   formData.set('estado', 'cambio_solicitado')
   return responderTurno(formData)
-}
-  redirect(`/?mensaje=${q(textos[estado])}`)
 }
