@@ -20,9 +20,7 @@ export default async function Login({ searchParams }) {
         </label>
         <button className="btn btn-primario ancho" type="submit">Entrar</button>
       </form>
-      <p className="auth-pie">
-        <Link className="link" href="/recuperar">Olvidé mi contraseña</Link> · <Link className="link" href="/registro">Crear cuenta</Link>
-      </p>
+      <p className="auth-pie"><Link className="link" href="/recuperar">Olvidé mi contraseña</Link> · <Link className="link" href="/registro">Crear cuenta</Link></p>
     </main>
   )
 }

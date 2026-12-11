@@ -4,13 +4,13 @@ import Avisos from '@/components/Avisos'
 import Marca from '@/components/Marca'
 
 export default async function Registro({ searchParams }) {
-  const { error } = await searchParams
+  const { error, mensaje } = await searchParams
   return (
     <main className="auth">
       <Marca />
       <h1>Crea tu cuenta</h1>
       <p className="sub">Tu líder te asignará al ministerio donde sirves.</p>
-      <Avisos error={error} />
+      <Avisos error={error} mensaje={mensaje} />
       <form action={registrarse}>
         <label className="campo"><span>Nombre y apellido</span>
           <input name="nombre" autoComplete="name" required />

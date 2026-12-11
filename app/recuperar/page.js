@@ -4,13 +4,13 @@ import Avisos from '@/components/Avisos'
 import Marca from '@/components/Marca'
 
 export default async function Recuperar({ searchParams }) {
-  const { error } = await searchParams
+  const { error, mensaje } = await searchParams
   return (
     <main className="auth">
       <Marca />
       <h1>Recupera tu contraseña</h1>
       <p className="sub">Te enviaremos un enlace para crear una nueva.</p>
-      <Avisos error={error} />
+      <Avisos error={error} mensaje={mensaje} />
       <form action={recuperarClave}>
         <label className="campo"><span>Correo</span>
           <input name="email" type="email" autoComplete="email" required />

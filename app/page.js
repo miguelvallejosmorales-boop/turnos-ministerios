@@ -1,10 +1,10 @@
-import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
-import { cerrarSesion, responderTurno } from '@/app/acciones'
-import { fechaLarga, fechaCorta, hora, hoyChile, diasHasta } from '@/lib/formato'
+import Link from 'next/link'
+import { obtenerSesion } from '@/lib/sesion'
+import { responderTurno } from '@/app/acciones'
+import { fechaLarga, fechaCorta, hora, hoyChile, diasHasta, nombrePersona, ROLES } from '@/lib/formato'
 import Badge from '@/components/Badge'
 import Avisos from '@/components/Avisos'
-import Marca from '@/components/Marca'
+import Cabecera from '@/components/Cabecera'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,18 +14,25 @@ const CAMPOS = `id, estado, hora_llegada, comentario, servicio_id,
   funcion:funciones(nombre)`
 
 export default async function Inicio({ searchParams }) {
-  const { error: errorUrl, mensaje } = await searchParams
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect('/login')
+  const { error: errorUrl, mensaje, ver } = await searchParams
+  const sesion = await obtenerSesion()
+  const { supabase, user } = sesion
 
-  const { data: perfil } = await supabase.from('perfiles').select('nombre, rol').eq('id', user.id).maybeSingle()
-  const nombre = (perfil?.nombre || user.email.split('@')[0]).split(' ')[0]
+  // "Ver como" (solo admin, solo lectura)
+  let verComo = null
+  if (ver && sesion.esAdmin && ver !== user.id) {
+    const { data } = await supabase.from('perfiles').select('id, nombre, email, rol').eq('id', ver).maybeSingle()
+    verComo = data
+  }
+  const soloLectura = Boolean(verComo)
+  const objetivoId = verComo?.id ?? user.id
+  const perfilVista = verComo ?? sesion.perfil ?? { email: user.email }
+  const nombre = nombrePersona(perfilVista).split('@')[0].split(' ')[0]
 
   const { data: filas, error } = await supabase
     .from('asignaciones')
     .select(CAMPOS)
-    .eq('perfil_id', user.id)
+    .eq('perfil_id', objetivoId)
     .gte('servicio.fecha', hoyChile())
 
   const turnos = (filas ?? []).sort((a, b) =>
@@ -45,19 +52,20 @@ export default async function Inicio({ searchParams }) {
 
   return (
     <div className="contenedor">
-      <header className="cabecera">
-        <Marca />
-        <form action={cerrarSesion}>
-          <button className="btn btn-texto" type="submit">Salir</button>
-        </form>
-      </header>
+      <Cabecera sesion={sesion} activo="inicio" />
+
+      {soloLectura && (
+        <p className="banner" role="status">
+          Estás viendo la app como <strong>{nombrePersona(verComo)}</strong> ({ROLES[verComo.rol] ?? verComo.rol}). Solo lectura. <Link href="/admin">Volver al panel</Link>
+        </p>
+      )}
 
       <section className="saludo">
         <h1>Hola, {nombre}</h1>
-        <p className="sub">{proximo ? `Tu próximo servicio es ${diasHasta(proximo.servicio.fecha)}.` : 'Por ahora no tienes servicios por delante.'}</p>
+        <p className="sub">{proximo ? `El próximo servicio es ${diasHasta(proximo.servicio.fecha)}.` : 'Por ahora no hay servicios por delante.'}</p>
       </section>
 
-      <Avisos error={errorUrl || (error && 'No pudimos cargar tus turnos. Recarga la página.')} mensaje={mensaje} />
+      <Avisos error={errorUrl || (error && 'No pudimos cargar los turnos. Recarga la página.')} mensaje={mensaje} />
 
       {proximo ? (
         <section className="panel destacado" aria-labelledby="proximo">
@@ -74,30 +82,32 @@ export default async function Inicio({ searchParams }) {
             <div className="dato"><dt>Ministerio</dt><dd>{proximo.ministerio?.nombre}</dd></div>
             <div className="dato"><dt>Llegada</dt><dd className="mono">{hora(proximo.hora_llegada)}</dd></div>
             <div className="dato"><dt>Servicio</dt><dd className="mono">{hora(proximo.servicio.hora_inicio)} – {hora(proximo.servicio.hora_fin)}</dd></div>
-            {proximo.comentario && <div className="dato"><dt>Tu nota</dt><dd>{proximo.comentario}</dd></div>}
+            {proximo.comentario && <div className="dato"><dt>Nota</dt><dd>{proximo.comentario}</dd></div>}
           </dl>
 
-          <form action={responderTurno}>
-            <input type="hidden" name="id" value={proximo.id} />
-            <label className="campo campo-respuesta"><span>Nota para tu líder (opcional)</span>
-              <input name="comentario" placeholder="Ej: llego 10 minutos más tarde" />
-            </label>
-            <div className="acciones">
-              {proximo.estado !== 'confirmado' && <button className="btn btn-primario" name="estado" value="confirmado" type="submit">Confirmar</button>}
-              {proximo.estado !== 'cambio_solicitado' && <button className="btn" name="estado" value="cambio_solicitado" type="submit">Pedir cambio</button>}
-              <button className="btn" name="estado" value="rechazado" type="submit">No puedo</button>
-            </div>
-          </form>
+          {!soloLectura && (
+            <form action={responderTurno}>
+              <input type="hidden" name="id" value={proximo.id} />
+              <label className="campo campo-respuesta"><span>Nota para tu líder (opcional)</span>
+                <input name="comentario" placeholder="Ej: llego 10 minutos más tarde" />
+              </label>
+              <div className="acciones">
+                {proximo.estado !== 'confirmado' && <button className="btn btn-primario" name="estado" value="confirmado" type="submit">Confirmar</button>}
+                {proximo.estado !== 'cambio_solicitado' && <button className="btn" name="estado" value="cambio_solicitado" type="submit">Pedir cambio</button>}
+                <button className="btn" name="estado" value="rechazado" type="submit">No puedo</button>
+              </div>
+            </form>
+          )}
         </section>
       ) : (
         <section className="panel vacio">
-          Cuando un líder te asigne un turno, lo verás aquí con tu rol y hora de llegada.
+          Cuando un líder asigne un turno, aparecerá aquí con el rol y la hora de llegada.
         </section>
       )}
 
       {proximo && (
         <section>
-          <h2>Tu equipo ese día<span className="contador mono">{equipo.length}</span></h2>
+          <h2>Equipo ese día<span className="contador mono">{equipo.length}</span></h2>
           <div className="panel">
             {equipo.length === 0 ? (
               <p className="vacio">Aún no hay más personas asignadas.</p>
@@ -106,7 +116,7 @@ export default async function Inicio({ searchParams }) {
                 {equipo.map((p) => (
                   <li key={p.id}>
                     <div>
-                      <p className="principal">{p.perfil?.nombre || p.perfil?.email}</p>
+                      <p className="principal">{nombrePersona(p.perfil)}</p>
                       <p className="secundario">{p.ministerio?.nombre}{p.funcion ? ` · ${p.funcion.nombre}` : ''}</p>
                     </div>
                     <Badge estado={p.estado} />
@@ -129,7 +139,7 @@ export default async function Inicio({ searchParams }) {
                     <p className="principal"><span className="mono">{fechaCorta(t.servicio.fecha)} · {hora(t.hora_llegada ?? t.servicio.hora_inicio)}</span></p>
                     <p className="secundario">{t.ministerio?.nombre}{t.funcion ? ` · ${t.funcion.nombre}` : ''}</p>
                   </div>
-                  {t.estado === 'pendiente' ? (
+                  {t.estado === 'pendiente' && !soloLectura ? (
                     <form action={responderTurno} className="acciones" style={{ marginTop: 0 }}>
                       <input type="hidden" name="id" value={t.id} />
                       <button className="btn btn-primario btn-chico" name="estado" value="confirmado" type="submit">Confirmar</button>
