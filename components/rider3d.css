@@ -1,0 +1,19 @@
+.rd-contenedor { max-width: 1100px; }
+.rd-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 12px; }
+@media (max-width: 760px) { .rd-grid { grid-template-columns: 1fr; } }
+.rd-card { padding: 12px; min-width: 0; }
+.rd-canvas { width: 100%; display: block; border-radius: 8px; touch-action: none; cursor: grab; background: var(--papel); }
+.rd-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
+.rd-chk { display: flex; gap: 6px; align-items: center; font-size: 13px; }
+.rd-chk input, .rd-fila input[type="checkbox"] { width: auto; }
+.rd-lista { max-height: 360px; overflow: auto; }
+.rd-cat { font-size: 11px; font-weight: 600; color: var(--texto-2); text-transform: uppercase; letter-spacing: .06em; margin: 12px 0 4px; }
+.rd-fila { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-top: 1px solid var(--borde); font-size: 13px; }
+.rd-fila label { flex: 1; display: flex; gap: 8px; align-items: center; min-width: 0; }
+.rd-fila input[type="number"] { width: 60px; padding: 4px 6px; }
+.rd-quitar { border: 0; background: none; color: var(--texto-2); cursor: pointer; font-size: 16px; padding: 0 4px; }
+.rd-add { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+.rd-add .rd-full { grid-column: 1 / -1; }
+.rd-add input, .rd-add select { padding: 7px 8px; }
+.rd-msg { font-size: 12px; color: var(--texto-2); min-height: 16px; margin-top: 6px; }
+.rd-texto { width: 100%; height: 190px; font-family: var(--font-mono), ui-monospace, monospace; font-size: 12px; padding: 10px; border: 1px solid var(--borde); border-radius: 8px; resize: vertical; margin-top: 8px; background: #fff; color: var(--texto); }
