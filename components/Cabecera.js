@@ -7,6 +7,7 @@ export default function Cabecera({ sesion, activo }) {
   if (sesion.esLider) {
     links.push({ id: 'calendario', href: '/calendario', texto: 'Calendario' })
     links.push({ id: 'ministerios', href: '/ministerios', texto: 'Ministerios' })
+    links.push({ id: 'rider', href: '/rider', texto: 'Rider' })
   }
   if (sesion.esPastor) links.push({ id: 'personas', href: '/personas', texto: 'Personas' })
   if (sesion.esAdmin) links.push({ id: 'admin', href: '/admin', texto: 'Admin' })
