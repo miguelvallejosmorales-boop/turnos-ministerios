@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { obtenerSesion } from '@/lib/sesion'
 import { crearMinisterio, agregarFuncion, quitarFuncion, agregarMiembro, cambiarLider, quitarMiembro } from '@/app/gestion-acciones'
@@ -25,7 +26,10 @@ export default async function Ministerios({ searchParams }) {
   return (
     <div className="contenedor">
       <Cabecera sesion={sesion} activo="ministerios" />
-      <h1>Ministerios</h1>
+      <div className="titulo-fila" style={{ marginBottom: 6 }}>
+        <h1>Ministerios</h1>
+        <Link className="btn btn-primario btn-enlace" href="/servidores/nuevo">{esPastor ? 'Agregar persona' : 'Agregar servidor'}</Link>
+      </div>
       <p className="sub" style={{ marginBottom: 20 }}>
         {esPastor ? 'Servidores, líderes y funciones de todos los ministerios.' : 'Servidores y funciones de tu ministerio.'}
       </p>
@@ -47,7 +51,10 @@ export default async function Ministerios({ searchParams }) {
         const disponibles = (personas ?? []).filter((p) => !idsMiembros.has(p.id))
         return (
           <section key={m.id}>
-            <h2>{m.nombre}</h2>
+            <div className="fila-sup" style={{ alignItems: 'baseline' }}>
+              <h2>{m.nombre}</h2>
+              <Link className="link sub" style={{ fontSize: 13 }} href={`/servidores/nuevo?ministerio=${m.id}`}>+ Nuevo en {m.nombre}</Link>
+            </div>
             <div className="panel">
               <p className="grupo" style={{ borderTop: 0 }}>Equipo<span className="contador mono">{ms.length}</span></p>
               <ul className="lista lista-bloque">
@@ -126,7 +133,7 @@ export default async function Ministerios({ searchParams }) {
         )
       })}
       <p className="sub" style={{ marginTop: 20, fontSize: 13 }}>
-        ¿No aparece alguien? Primero debe crear su cuenta en la app con la opción “Crear cuenta”.
+        ¿La persona no tiene cuenta? Usa “Agregar” arriba: creamos su cuenta y la sumamos al ministerio.
       </p>
     </div>
   )
