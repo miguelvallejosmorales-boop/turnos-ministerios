@@ -116,5 +116,20 @@ export async function responderTurno(formData) {
     rechazado: 'Avisamos a tu líder que no puedes.',
     cambio_solicitado: 'Solicitud de cambio enviada.',
   }
+
+  export async function confirmarTurno(formData) {
+  formData.set('estado', 'confirmado')
+  return responderTurno(formData)
+}
+
+export async function rechazarTurno(formData) {
+  formData.set('estado', 'rechazado')
+  return responderTurno(formData)
+}
+
+export async function pedirCambioTurno(formData) {
+  formData.set('estado', 'cambio_solicitado')
+  return responderTurno(formData)
+}
   redirect(`/?mensaje=${q(textos[estado])}`)
 }
