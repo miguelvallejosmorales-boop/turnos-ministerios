@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { obtenerSesion } from '@/lib/sesion'
-import { responderTurno } from '@/app/acciones'
+import { responderTurno, confirmarTurno, rechazarTurno, pedirCambioTurno } from '@/app/acciones'
 import { fechaLarga, fechaCorta, hora, hoyChile, diasHasta, nombrePersona, ROLES } from '@/lib/formato'
 import Badge from '@/components/Badge'
 import Avisos from '@/components/Avisos'
@@ -92,9 +92,9 @@ export default async function Inicio({ searchParams }) {
                 <input name="comentario" placeholder="Ej: llego 10 minutos más tarde" />
               </label>
               <div className="acciones">
-                {proximo.estado !== 'confirmado' && <button className="btn btn-primario" name="estado" value="confirmado" type="submit">Confirmar</button>}
-                {proximo.estado !== 'cambio_solicitado' && <button className="btn" name="estado" value="cambio_solicitado" type="submit">Pedir cambio</button>}
-                <button className="btn" name="estado" value="rechazado" type="submit">No puedo</button>
+                {proximo.estado !== 'confirmado' && <button className="btn btn-primario" name="estado" value="confirmado" formAction={confirmarTurno} type="submit">Confirmar</button>}
+                {proximo.estado !== 'cambio_solicitado' && <button className="btn" name="estado" value="cambio_solicitado" formAction={pedirCambioTurno} type="submit">Pedir cambio</button>}
+                <button className="btn" name="estado" value="rechazado" formAction={rechazarTurno} type="submit">No puedo</button>
               </div>
             </form>
           )}
